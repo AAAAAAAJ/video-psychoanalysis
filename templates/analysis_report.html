@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>视频深度分析报告 - {{ video_id }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #0f0f1e;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #ffffff;
+        }
+
+        .metadata {
+            opacity: 0.9;
+            font-size: 1.1em;
+            color: #ffffff;
+        }
+
+        .section {
+            background: #1a1a2e;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            font-size: 1.8em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 20px 0 10px;
+            font-size: 1.3em;
+        }
+
+        .card {
+            background: #252540;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .chart-container {
+            height: 300px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 4px 12px;
+            border-radius: 15px;
+            margin: 4px;
+            font-size: 0.9em;
+            color: #ffffff;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            background: #252540;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .emotion-timeline {
+            position: relative;
+            margin: 30px 0;
+        }
+
+        .emotion-point {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin: 0 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .emotion-point:hover {
+            transform: scale(1.5);
+        }
+
+        .emotion-joy { background: #4CAF50; }
+        .emotion-sadness { background: #2196F3; }
+        .emotion-anger { background: #F44336; }
+        .emotion-fear { background: #9C27B0; }
+        .emotion-surprise { background: #FF9800; }
+        .emotion-neutral { background: #9E9E9E; }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8em; }
+            .grid { grid-template-columns: 1fr; }
+            .section { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>《{{ video_id }}》深度心理学分析报告</h1>
+            <div class="metadata">
+                生成时间：{{ generation_time }}
+            </div>
+        </header>
+
+        {% if data.characters %}
+        <section class="section">
+            <h2>👥 角色立体画像</h2>
+
+            <div class="grid">
+                {% for char in data.characters.get('characters', []) %}
+                <div class="card">
+                    <h3>{{ char.name }}</h3>
+                    <p><strong>外貌特征:</strong> {{ char.appearance }}</p>
+                    <p><strong>性格特质:</strong>
+                        {% for trait in char.personality %}
+                        <span class="tag">{{ trait }}</span>
+                        {% endfor %}
+                    </p>
+                    <p><strong>角色定位:</strong> {{ char.role }}</p>
+                    <p><strong>出场次数:</strong> {{ char.frame_count }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if data.shots %}
+        <section class="section">
+            <h2>🎬 镜头语言分析</h2>
+
+            <div class="grid">
+                <div class="stat-box">
+                    <div class="stat-value">{{ data.shots.shot_analysis.statistics.total_shots }}</div>
+                    <div class="stat-label">分析镜头数</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-value">{{ data.shots.shot_analysis.statistics.shot_types.values() | sum }}</div>
+                    <div class="stat-label">镜头类型统计</div>
+                </div>
+            </div>
+
+            <h3>镜头类型分布</h3>
+            <div class="chart-container">
+                <canvas id="shotTypeChart"></canvas>
+            </div>
+
+            <h3>拍摄角度统计</h3>
+            <div class="chart-container">
+                <canvas id="shotAngleChart"></canvas>
+            </div>
+
+            <h3>色彩方案</h3>
+            <div style="margin: 20px 0;">
+                {% for color, count in data.shots.shot_analysis.statistics.color_palette.items() %}
+                <span class="tag" style="background: {{ color }};">{{ color }} ({{ count }})</span>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if data.psychology %}
+        <section class="section">
+            <h2>🧠 心理状态分析</h2>
+
+            {% for char_id, psych in data.psychology.items() %}
+            <div class="card">
+                <h3>角色 {{ char_id }}</h3>
+
+                {% if psych.personality_traits %}
+                <p><strong>性格特质:</strong>
+                    {% for trait in psych.personality_traits %}
+                    <span class="tag">{{ trait }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+                {% if psych.inner_conflicts %}
+                <p><strong>内心冲突:</strong>
+                    {% for conflict in psych.inner_conflicts %}
+                    <span class="tag">{{ conflict }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+                {% if psych.motivations %}
+                <p><strong>动机:</strong> {{ psych.motivations }}</p>
+                {% endif %}
+
+                {% if psych.defense_mechanisms %}
+                <p><strong>防御机制:</strong>
+                    {% for mechanism in psych.defense_mechanisms %}
+                    <span class="tag">{{ mechanism }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+                {% if psych.emotional_journey %}
+                <p><strong>情感轨迹:</strong></p>
+                <div class="emotion-timeline">
+                    {% for journey in psych.emotional_journey[:20] %}
+                    <span class="emotion-point emotion-{{ journey.emotion }}"
+                          title="{{ journey.timestamp }}: {{ journey.emotion }} ({{ journey.intensity }})">
+                    </span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </section>
+        {% endif %}
+
+        {% if data.plot %}
+        <section class="section">
+            <h2>💡 剧情预测与创作建议</h2>
+
+            <div class="card">
+                <h3>类型与主题</h3>
+                <p><strong>类型:</strong> {{ data.plot.get('genre', 'N/A') }}</p>
+                <p><strong>核心冲突:</strong> {{ data.plot.get('central_conflict', 'N/A') }}</p>
+                <p><strong>主题:</strong>
+                    {% for theme in data.plot.get('themes', []) %}
+                    <span class="tag">{{ theme }}</span>
+                    {% endfor %}
+                </p>
+            </div>
+
+            {% if data.plot.next_episode %}
+            <div class="card">
+                <h3>下一集建议</h3>
+
+                {% if data.plot.next_episode.title_ideas %}
+                <p><strong>推荐标题:</strong>
+                    {% for title in data.plot.next_episode.title_ideas %}
+                    <span class="tag">{{ title }}</span>
+                    {% endfor %}
+                </p>
+                {% endif %}
+
+                {% if data.plot.next_episode.plot_twists %}
+                <p><strong>剧情反转:</strong></p>
+                <ul>
+                    {% for twist in data.plot.next_episode.plot_twists %}
+                    <li>{{ twist }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+
+                {% if data.plot.next_episode.cinematography_suggestions %}
+                <p><strong>电影语言建议:</strong></p>
+                <ul>
+                    {% for suggestion in data.plot.next_episode.cinematography_suggestions %}
+                    <li>{{ suggestion }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <footer style="text-align: center; padding: 30px; color: #888;">
+            <p>报告由 AI 辅助生成 | 基于 Doubao-Seed-2.0 Pro 多模态分析</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">仅供学习参考，分析结果可能存在误差</p>
+        </footer>
+    </div>
+
+    <script>
+        {% if data.shots %}
+        const shotStats = {{ data.shots.shot_analysis.statistics | tojson }};
+
+        // Shot Type Chart
+        const shotTypeCtx = document.getElementById('shotTypeChart').getContext('2d');
+        new Chart(shotTypeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(shotStats.shot_types || {}),
+                datasets: [{
+                    data: Object.values(shotStats.shot_types || {}),
+                    backgroundColor: [
+                        '#667eea',
+                        '#764ba2',
+                        '#f093fb',
+                        '#4facfe',
+                        '#43e97b'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#e0e0e0' }
+                    }
+                }
+            }
+        });
+
+        // Shot Angle Chart
+        const shotAngleCtx = document.getElementById('shotAngleChart').getContext('2d');
+        new Chart(shotAngleCtx, {
+            type: 'bar',
+            data: {
+                labels: Object.keys(shotStats.angles || {}),
+                datasets: [{
+                    label: '使用次数',
+                    data: Object.values(shotStats.angles || {}),
+                    backgroundColor: 'rgba(102, 126, 234, 0.8)'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#e0e0e0' } }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: '#e0e0e0' }
+                    },
+                    x: {
+                        ticks: { color: '#e0e0e0' }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>
