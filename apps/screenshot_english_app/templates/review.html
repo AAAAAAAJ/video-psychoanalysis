@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>今日复习</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <h1 class="brand">今日复习</h1>
+          <p class="subtitle">按真实记忆程度打分，系统会自动安排下次复习。</p>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-pill" href="{{ url_for('index') }}">返回上传</a>
+          <a class="nav-pill" href="{{ url_for('vocab_list') }}">生词本</a>
+        </nav>
+      </header>
+
+      {% if rows %}
+        <section class="grid">
+          {% for r in rows %}
+            <article class="card span-6">
+              <h2 class="card-title">{{ r['word'] }} {% if r['pos'] %}({{ r['pos'] }}){% endif %}</h2>
+              <p><strong>释义：</strong>{{ r['meaning_zh'] }}</p>
+              {% if r['example'] %}<p class="muted">例句：{{ r['example'] }}</p>{% endif %}
+              {% if r['source_sentence'] %}<p class="muted">来源：{{ r['source_sentence'] }}</p>{% endif %}
+              <form action="{{ url_for('submit_review', vocab_id=r['id']) }}" method="post" class="review-actions">
+                <button class="btn btn-again" type="submit" name="rating" value="again">Again</button>
+                <button class="btn btn-hard" type="submit" name="rating" value="hard">Hard</button>
+                <button class="btn btn-good" type="submit" name="rating" value="good">Good</button>
+                <button class="btn btn-easy" type="submit" name="rating" value="easy">Easy</button>
+              </form>
+            </article>
+          {% endfor %}
+        </section>
+      {% else %}
+        <section class="card">
+          <p class="muted">今天没有到期复习项。</p>
+        </section>
+      {% endif %}
+    </main>
+  </body>
+</html>

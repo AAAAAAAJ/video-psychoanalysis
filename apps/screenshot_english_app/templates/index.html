@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>传图学英语</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <h1 class="brand">SnapEnglish Lab</h1>
+          <p class="subtitle">截图即学英语：翻译、语法、生词本、复习一次完成。</p>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-pill" href="{{ url_for('vocab_list') }}">生词本</a>
+          <a class="nav-pill" href="{{ url_for('review') }}">今日复习 {{ due_count }}</a>
+        </nav>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <section class="grid">
+        <article class="card span-7">
+          <h2 class="card-title">单图分析</h2>
+          <p class="muted" id="paste-tip">支持拖拽、上传，或直接在页面按 <strong>Ctrl/Cmd + V</strong> 粘贴截图。</p>
+
+          <div class="dropzone" id="single-dropzone">
+            把截图拖到这里，或者直接粘贴
+          </div>
+
+          <form id="single-form" action="{{ url_for('analyze') }}" method="post" enctype="multipart/form-data" style="margin-top: 10px;">
+            <input class="file-input" id="single-image-input" type="file" name="image" accept="image/*" required />
+            <div class="preview-wrap" id="single-preview-wrap">
+              <p class="muted" id="single-preview-name"></p>
+              <img class="preview" id="single-preview-img" alt="截图预览" />
+            </div>
+            <div class="form-row" style="margin-top: 10px;">
+              <button id="single-submit-btn" class="btn btn-primary" type="submit">开始分析</button>
+              <span id="single-submit-status" class="muted"></span>
+            </div>
+          </form>
+        </article>
+
+        <article class="card span-5">
+          <h2 class="card-title">批量分析</h2>
+          <p class="muted">一次最多 10 张，适合课件、邮件、聊天截图集中处理。</p>
+          <form id="batch-form" action="{{ url_for('analyze_batch') }}" method="post" enctype="multipart/form-data">
+            <input class="file-input" id="batch-images-input" type="file" name="images" accept="image/*" multiple required />
+            <p class="muted" id="batch-files-info">未选择图片</p>
+            <button id="batch-submit-btn" class="btn btn-soft" type="submit">批量分析</button>
+            <span id="batch-submit-status" class="muted"></span>
+          </form>
+        </article>
+
+        <article class="card span-12">
+          <h2 class="card-title">最近生词</h2>
+          {% if words %}
+            {% for item in words %}
+              <span class="word-chip">{{ item['word'] }} · {{ item['meaning_zh'] }}</span>
+            {% endfor %}
+          {% else %}
+            <p class="muted">还没有生词。先上传或粘贴一张截图试试。</p>
+          {% endif %}
+        </article>
+      </section>
+    </main>
+
+    <script src="{{ url_for('static', filename='index.js') }}"></script>
+  </body>
+</html>

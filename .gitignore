@@ -12,6 +12,7 @@ build/
 venv/
 env/
 ENV/
+.venv/
 
 # Environment variables
 .env
@@ -33,3 +34,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Screenshot app runtime files
+apps/screenshot_english_app/english_app.db

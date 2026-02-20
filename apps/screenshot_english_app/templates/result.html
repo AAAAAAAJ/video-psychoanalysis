@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>分析结果</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <h1 class="brand">分析结果</h1>
+          <p class="subtitle">来源文件：{{ source_filename }}</p>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-pill" href="{{ url_for('index') }}">返回上传</a>
+          <a class="nav-pill" href="{{ url_for('vocab_list') }}">生词本</a>
+          <a class="nav-pill" href="{{ url_for('review') }}">复习</a>
+        </nav>
+        <div class="voice-picker">
+          <label for="voice-select" class="muted">发音人</label>
+          <select id="voice-select" class="voice-select"></select>
+        </div>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <section class="grid">
+        <article class="card span-7">
+          <h2 class="card-title">分句 · 翻译 · 语法</h2>
+          {% for s in analysis.get('sentences', []) %}
+            <div class="sentence">
+              <div class="en-line">
+                <p class="en-text selectable-en" data-sentence="{{ s.get('text', '') }}">{{ loop.index }}. {{ s.get('text', '') }}</p>
+                <button class="speak-btn" type="button" data-speak="{{ s.get('text', '') }}">朗读</button>
+              </div>
+              <p class="zh-text">{{ s.get('translation_zh', '') }}</p>
+              <p class="muted">{{ s.get('grammar', {}).get('summary', '') }}</p>
+              {% for kp in s.get('grammar', {}).get('key_points', []) %}
+                <div class="kp">{{ kp }}</div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="muted">未识别到句子，请尝试更清晰的截图。</p>
+          {% endfor %}
+        </article>
+
+        <article class="card span-5">
+          <h2 class="card-title">生词候选</h2>
+          {% for v in analysis.get('vocab_items', []) %}
+            <div class="vocab-item">
+              <div class="vocab-head">
+                <p><strong>{{ v.get('word', '') }}</strong> {% if v.get('pos') %}({{ v.get('pos') }}){% endif %}</p>
+                <button class="speak-btn" type="button" data-speak="{{ v.get('word', '') }}">发音</button>
+              </div>
+              <p>{{ v.get('meaning_zh', '') }}</p>
+              {% if v.get('example') %}<p class="muted">例句：{{ v.get('example') }}</p>{% endif %}
+              <form action="{{ url_for('add_vocab') }}" method="post">
+                <input type="hidden" name="analysis_id" value="{{ analysis_id }}" />
+                <input type="hidden" name="word" value="{{ v.get('word', '') }}" />
+                <input type="hidden" name="lemma" value="{{ v.get('lemma', '') }}" />
+                <input type="hidden" name="pos" value="{{ v.get('pos', '') }}" />
+                <input type="hidden" name="meaning_zh" value="{{ v.get('meaning_zh', '') }}" />
+                <input type="hidden" name="source_sentence" value="{{ v.get('source_sentence', '') }}" />
+                <input type="hidden" name="example" value="{{ v.get('example', '') }}" />
+                <button class="btn btn-primary" type="submit">加入生词本</button>
+              </form>
+            </div>
+          {% else %}
+            <p class="muted">本次没有推荐词条。</p>
+          {% endfor %}
+        </article>
+      </section>
+    </main>
+    <div id="select-toolbar" class="select-toolbar">
+      <button class="btn btn-soft" id="toolbar-speak" type="button">朗读选中词</button>
+      <button class="btn btn-primary" id="toolbar-add" type="button">加入生词本</button>
+    </div>
+    <script id="analysis-data" type="application/json">{{ analysis|tojson }}</script>
+    <script>
+      window.__ANALYSIS_ID__ = {{ analysis_id|tojson }};
+    </script>
+    <script src="{{ url_for('static', filename='result.js') }}"></script>
+  </body>
+</html>

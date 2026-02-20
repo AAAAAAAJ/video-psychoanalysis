@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>生词本</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <h1 class="brand">生词本</h1>
+          <p class="subtitle">持续复习比一次背会更有效。</p>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-pill" href="{{ url_for('index') }}">返回上传</a>
+          <a class="nav-pill" href="{{ url_for('review') }}">进入复习</a>
+          <a class="nav-pill" href="{{ url_for('export_vocab_csv') }}">导出 CSV</a>
+        </nav>
+      </header>
+
+      <section class="card">
+        {% if rows %}
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>单词/短语</th>
+                  <th>释义</th>
+                  <th>词性</th>
+                  <th>复习状态</th>
+                  <th>下次复习</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in rows %}
+                  <tr>
+                    <td>
+                      <strong>{{ r['word'] }}</strong>
+                      {% if r['lemma'] and r['lemma'] != r['word'] %}<div class="muted">lemma: {{ r['lemma'] }}</div>{% endif %}
+                      <div class="muted">{{ r['source_sentence'] or '-' }}</div>
+                    </td>
+                    <td>
+                      {{ r['meaning_zh'] }}
+                      {% if r['example'] %}<div class="muted">例句：{{ r['example'] }}</div>{% endif %}
+                    </td>
+                    <td>{{ r['pos'] or '-' }}</td>
+                    <td>
+                      <span class="kpi">{{ r['review_status'] or 'new' }}</span>
+                      <div class="muted">间隔 {{ r['interval_days'] or 0 }} 天 · 连续 {{ r['repetitions'] or 0 }} 次</div>
+                    </td>
+                    <td>{{ r['next_review_at'] or '立即可复习' }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="muted">生词本为空，先去分析一张截图。</p>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

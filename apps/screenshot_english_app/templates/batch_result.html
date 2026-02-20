@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>批量分析结果</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topbar">
+        <div>
+          <h1 class="brand">批量分析结果</h1>
+          <p class="subtitle">逐张查看详情并把重点词汇加入生词本。</p>
+        </div>
+        <nav class="nav-links">
+          <a class="nav-pill" href="{{ url_for('index') }}">返回上传</a>
+          <a class="nav-pill" href="{{ url_for('vocab_list') }}">生词本</a>
+        </nav>
+      </header>
+
+      <section class="grid">
+        {% for item in results %}
+          <article class="card span-6">
+            <h2 class="card-title">{{ loop.index }}. {{ item['source_filename'] }}</h2>
+            {% if item['error'] %}
+              <div class="flash error">分析失败：{{ item['error'] }}</div>
+            {% else %}
+              <p class="muted">句子数：{{ item['analysis'].get('sentences', [])|length }} · 生词候选：{{ item['analysis'].get('vocab_items', [])|length }}</p>
+              <a class="nav-pill" href="{{ url_for('view_analysis', analysis_id=item['analysis_id']) }}">查看详情并加词</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </section>
+    </main>
+  </body>
+</html>

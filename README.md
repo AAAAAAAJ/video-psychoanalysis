@@ -173,3 +173,38 @@ v1.0.0 - 初始版本
 ## 许可
 
 仅供学习使用，请勿用于商业用途
+
+## 截图学英语 Web 应用（MVP）
+
+新增了一个独立应用：`apps/screenshot_english_app`，支持：
+- 上传英文截图
+- 直接粘贴剪贴板截图（Ctrl/Cmd + V）
+- 自动分句翻译 + 语法要点
+- 单词/句子发音（浏览器朗读）
+- 词汇候选一键加入生词本
+- 在句子中选中单词可直接加入生词本
+- 本地 SQLite 生词本查看
+- 批量截图分析（最多 10 张）
+- SRS 复习（Again/Hard/Good/Easy）
+- 生词本 CSV 导出（`/vocab/export.csv`）
+
+### 启动方式
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+# 在 .env 填写 OPENAI_API_KEY
+python apps/screenshot_english_app/app.py
+```
+
+浏览器打开：`http://127.0.0.1:5050`
+
+### 使用豆包 OpenAI 兼容接口（ARK）示例
+
+```bash
+OPENAI_API_KEY=your_ark_api_key
+OPENAI_BASE_URL=https://ark.cn-beijing.volces.com/api/v3
+OPENAI_MODEL=doubao-seed-2-0-pro-260215
+```
+
+也支持沿用 `DOUBAO_API_KEY/DOUBAO_BASE_URL/DOUBAO_MODEL` 变量。
